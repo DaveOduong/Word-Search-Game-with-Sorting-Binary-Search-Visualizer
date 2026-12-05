@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1009,9 +1010,31 @@ function openPDF() {
     doc.line(x, y + 2, x + colWidth - 8, y + 2);
   });
 
-  // Download directly with a stable, clean filename.
-  // This avoids blob-tab UUID names and browser-generated title fragments.
-  doc.save("wordsearch.pdf");
+  // Open the generated PDF in a new browser tab.
+  // The browser's built-in PDF viewer provides zoom, print and download.
+  // Set the document title so the PDF has a clean, meaningful name.
+  doc.setProperties({
+    title: "wordsearch",
+    subject: "Word Search Puzzle",
+    creator: "Word Search Game"
+  });
+
+  const pdfBlob = doc.output("blob");
+  const pdfUrl = URL.createObjectURL(pdfBlob);
+
+  const pdfLink = document.createElement("a");
+  pdfLink.href = pdfUrl;
+  pdfLink.target = "_blank";
+  pdfLink.rel = "noopener noreferrer";
+  pdfLink.setAttribute("aria-label", "Open wordsearch PDF in a new tab");
+
+  document.body.appendChild(pdfLink);
+  pdfLink.click();
+  pdfLink.remove();
+
+  // Keep the object URL alive while the browser PDF viewer loads it.
+  // It is released later to avoid retaining the generated PDF in memory.
+  setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
 }
 
 </script>
