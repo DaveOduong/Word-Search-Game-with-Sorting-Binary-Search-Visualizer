@@ -24,6 +24,3 @@ A simple interactive word search game built using **HTML, CSS, and JavaScript**.
 4. Enter your words and generate a puzzle.
 
 **Note:** An internet connection is required to load the jsPDF library from its CDN.
-
-## Author
-Developed as a simple interactive word search project.
