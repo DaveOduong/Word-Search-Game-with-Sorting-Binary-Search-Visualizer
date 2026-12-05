@@ -167,15 +167,9 @@ button {
   color: white;
 }
 
-.hint-btn {
+.answers-btn {
   background: #eab308;
   color: #111827;
-}
-
-#hintStatus {
-  color: #fde68a;
-  font-size: 13px;
-  min-height: 18px;
 }
 
 #errorDetails {
@@ -238,27 +232,26 @@ placeholder="Enter your words here..."></textarea>
 
 </div>
 
-<!-- ERROR EXPLANATION -->
+<!-- CLICKABLE ERROR EXPLANATION -->
 <div id="errorDetails"></div>
 
-<!-- GRID -->
+<!-- PUZZLE GRID -->
 <div id="grid"></div>
 
-<!-- PDF AND ANSWERS: HIDDEN UNTIL SUCCESSFUL GENERATION -->
+<!-- HIDDEN UNTIL SUCCESSFUL GENERATION -->
 <div class="bottom-buttons" id="bottomButtons" style="display:none;">
 
   <button class="pdf-btn" onclick="openPDF()">
     PDF
   </button>
 
-  <button class="hint-btn" onclick="toggleHint()">
+  <button class="answers-btn" onclick="toggleAnswers()">
     ANSWERS
   </button>
 
 </div>
 
-<p id="hintStatus"></p>
-
+<!-- WORD BANK -->
 <div id="wordList" class="word-list"></div>
 
 </div>
@@ -308,14 +301,12 @@ function generate() {
   const errorBox = document.getElementById("errorDetails");
   const bottomButtons = document.getElementById("bottomButtons");
 
-  // RESET STATUS AND HIDE BUTTONS
+  // RESET INTERFACE
   statusIcon.innerHTML = "";
   errorBox.style.display = "none";
   errorBox.innerHTML = "";
 
   bottomButtons.style.display = "none";
-
-  document.getElementById("hintStatus").textContent = "";
 
   document.getElementById("grid").innerHTML = "";
   document.getElementById("wordList").innerHTML = "";
@@ -331,6 +322,7 @@ function generate() {
     return;
   }
 
+  // READ AND CLEAN WORDS
   const submittedWords = [...new Set(
     text.toUpperCase()
       .replace(/[^A-Z\s]/g, " ")
@@ -349,6 +341,7 @@ function generate() {
     return;
   }
 
+  // EXCLUDE WORDS LONGER THAN GRID
   excludedWords = submittedWords.filter(
     word => word.length > size
   );
@@ -369,6 +362,7 @@ function generate() {
     return;
   }
 
+  // RESET GAME DATA
   foundWords.clear();
   placedWordCells = {};
   colorAssignments = {};
@@ -377,15 +371,12 @@ function generate() {
 
   showAllAnswers = false;
 
-  document.getElementById("hintStatus").textContent =
-    "Press ANSWERS to reveal all word locations.";
-
   words.forEach((word, index) => {
     colorAssignments[word] =
       wordColors[index % wordColors.length];
   });
 
-  // CREATE A DIFFERENT PATTERN
+  // CREATE A NEW RANDOMIZED PATTERN
   let attempts = 0;
   let currentPattern = "";
 
@@ -417,6 +408,7 @@ function generate() {
   );
 
   fillEmpty();
+
   render();
   renderWords();
 
@@ -444,7 +436,7 @@ function generate() {
     );
   }
 
-  // SHOW BUTTONS ONLY IF AT LEAST ONE WORD WAS PLACED
+  // SHOW PDF AND ANSWERS IF AT LEAST ONE WORD WAS PLACED
   if (words.length > 0) {
     bottomButtons.style.display = "flex";
   }
@@ -470,7 +462,7 @@ function showErrorIcon() {
     '<button class="error-icon" onclick="showErrorDetails()" title="Click to view error">✕</button>';
 }
 
-// ERROR EXPLANATION
+// DISPLAY ERROR EXPLANATION
 function showErrorDetails() {
 
   const box = document.getElementById("errorDetails");
@@ -493,7 +485,7 @@ function showErrorDetails() {
   box.style.display = "block";
 }
 
-// ESCAPE TEXT
+// ESCAPE HTML
 function escapeHTML(value) {
 
   return value.replace(/[&<>"']/g, char => ({
@@ -505,7 +497,7 @@ function escapeHTML(value) {
   })[char]);
 }
 
-// BUILD GRID
+// BUILD EMPTY GRID
 function buildGrid() {
 
   grid = Array(size).fill(null)
@@ -553,7 +545,7 @@ function placeWords() {
   return unplaced;
 }
 
-// COORDINATES
+// WORD COORDINATES
 function getCoords(r, c, i, dir) {
 
   let rr = r;
@@ -717,16 +709,11 @@ function render() {
 }
 
 // ANSWERS BUTTON
-function toggleHint() {
+function toggleAnswers() {
 
   if (words.length === 0) return;
 
   showAllAnswers = !showAllAnswers;
-
-  document.getElementById("hintStatus").textContent =
-    showAllAnswers
-      ? "All hidden word locations are revealed."
-      : "Word locations are hidden again. Found words remain highlighted.";
 
   render();
 }
@@ -831,7 +818,7 @@ function clearHovers() {
   });
 }
 
-// CHECK WORD
+// CHECK SELECTED WORD
 function checkWord() {
 
   const selectedText = selectedCells
@@ -880,7 +867,7 @@ function checkWord() {
   renderWords();
 }
 
-// WORD BANK
+// DISPLAY WORD BANK
 function renderWords() {
 
   const box = document.getElementById("wordList");
@@ -892,7 +879,6 @@ function renderWords() {
     const item = document.createElement("div");
 
     item.className = "word";
-
     item.textContent = `${index + 1}. ${word}`;
 
     if (foundWords.has(word)) {
@@ -927,7 +913,7 @@ document.addEventListener("touchend", () => {
   }
 });
 
-// PDF
+// GENERATE AND DOWNLOAD PDF
 function openPDF() {
 
   if (words.length === 0) {
@@ -942,28 +928,34 @@ function openPDF() {
 
   const { jsPDF } = window.jspdf;
 
-  const doc = new jsPDF();
+  const doc = new jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4"
+  });
+
+  const pageWidth = 210;
+  const pageHeight = 297;
 
   const cellSize = Math.min(9, 165 / size);
   const gridWidth = size * cellSize;
 
-  const startX = (210 - gridWidth) / 2;
-  const startY = 35;
+  const startX = (pageWidth - gridWidth) / 2;
+  const startY = 25;
 
+  // PDF TITLE
   doc.setFont("helvetica", "bold");
   doc.setFontSize(20);
 
-  doc.text("WORD SEARCH PUZZLE", 105, 20, {
+  doc.text("WORD SEARCH PUZZLE", 105, 17, {
     align: "center"
   });
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
+  // DRAW GRID
+  doc.setDrawColor(40, 40, 40);
+  doc.setLineWidth(0.25);
 
-  doc.text("Find all the hidden words.", 105, 27, {
-    align: "center"
-  });
-
+  doc.setFont("helvetica", "bold");
   doc.setFontSize(Math.max(7, Math.min(12, cellSize * 1.3)));
 
   for (let r = 0; r < size; r++) {
@@ -984,51 +976,73 @@ function openPDF() {
     }
   }
 
-  let y = startY + gridWidth + 14;
+  // WORD BANK
+  let startWordY = startY + gridWidth + 13;
 
-  if (y > 255) {
+  if (startWordY > 255) {
     doc.addPage();
-    y = 25;
+    startWordY = 25;
   }
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(14);
-  doc.text("WORDS TO FIND", 20, y);
 
-  y += 10;
+  doc.text("WORDS TO FIND", 20, startWordY);
+
+  startWordY += 10;
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
 
-  words.forEach((word, index) => {
+  const columns = 2;
+  const columnWidth = 85;
+  const rowHeight = 8;
 
-    const col = index % 2;
-    const row = Math.floor(index / 2);
-
-    const x = 20 + col * 85;
-    const currentY = y + row * 8;
-
-    if (currentY > 280) {
-      doc.addPage();
-      y = 25;
-    }
-
-    doc.text(
-      `${index + 1}. ${word}`,
-      x,
-      currentY > 280 ? 25 : currentY
-    );
-  });
-
-  const pdfUrl = URL.createObjectURL(
-    doc.output("blob")
+  const rowsPerPage = Math.max(
+    1,
+    Math.floor((pageHeight - startWordY - 15) / rowHeight)
   );
 
-  const newWindow = window.open(pdfUrl, "_blank");
+  words.forEach((word, index) => {
 
-  if (!newWindow) {
-    alert("Your browser blocked the PDF window. Allow pop-ups and try again.");
-  }
+    const pageIndex = Math.floor(
+      index / (rowsPerPage * columns)
+    );
+
+    const position = index % (rowsPerPage * columns);
+
+    const column = Math.floor(position / rowsPerPage);
+    const row = position % rowsPerPage;
+
+    if (pageIndex > 0 && position === 0) {
+
+      doc.addPage();
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(17);
+
+      doc.text("WORD SEARCH - WORD LIST", 20, 20);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11);
+    }
+
+    const y = pageIndex === 0
+      ? startWordY + row * rowHeight
+      : 35 + row * rowHeight;
+
+    const x = 20 + column * columnWidth;
+
+    doc.setFont("helvetica", "bold");
+    doc.text(`${index + 1}.`, x, y);
+
+    doc.setFont("helvetica", "normal");
+    doc.text(word, x + 12, y);
+
+  });
+
+  // DOWNLOAD WITH DEFAULT FILENAME
+  doc.save("wordsearch.pdf");
 }
 
 </script>
