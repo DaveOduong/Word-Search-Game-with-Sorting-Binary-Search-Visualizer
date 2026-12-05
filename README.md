@@ -1,271 +1,92 @@
-# Word Search Game with Sorting & Binary Search Visualizer
-
-An educational browser-based word puzzle application that combines a traditional word search game with interactive algorithm visualization. Users generate custom puzzles from their own word lists, then learn how sorting and binary search algorithms work through step-by-step animated demonstrations.
-
-Built entirely with HTML, CSS, and JavaScript, the application runs completely in the browser without requiring any servers, installations, accounts, or external libraries.
-
----
-
-## Overview
-
-The Word Search Game is designed to make algorithm learning engaging and interactive.
-
-Users begin by entering a collection of words, which are automatically transformed into a playable word search puzzle. Before searching for words in the grid, users can visualize how sorting algorithms organize the word list and how binary search efficiently locates a target word within the sorted collection.
-
-The project combines:
-
-* Word Search Puzzle Generation
-* Sorting Algorithm Visualization
-* Binary Search Visualization
-* Interactive Puzzle Gameplay
-* Real-Time User Feedback
-
----
-
-## Key Features
-
-### Custom Puzzle Generation
-
-* Paste or enter a list of words
-* Automatically extracts valid words
-* Generates square word-search puzzles
-* Supports horizontal placement
-* Supports vertical placement
-* Supports diagonal placement
-* Fills unused cells with random letters
-
-### Sorting Algorithm Visualizer
-
-Users can observe how sorting algorithms organize data step-by-step.
-
-Possible algorithms include:
-
-* Bubble Sort
-* Selection Sort
-* Insertion Sort
-* Merge Sort
-* Quick Sort
-
-Features:
-
-* Animated comparisons
-* Swap highlighting
-* Progress tracking
-* Sorted output display
-
-### Binary Search Demonstration
-
-After sorting, users can search for a word using binary search.
-
-Visualization includes:
-
-* Low pointer
-* Mid pointer
-* High pointer
-* Current comparison
-* Search progress updates
-* Success or failure indication
-
-### Interactive Gameplay
-
-* Click-and-drag word selection
-* Highlight discovered words
-* Strike-through completed words
-* Real-time status messages
-* Puzzle completion tracking
-
-### Responsive Interface
-
-Works smoothly across:
-
-* Desktop computers
-* Laptops
-* Tablets
-* Modern mobile browsers
-
----
-
-## User Workflow
-
-1. Enter or paste text containing words
-2. Select a grid size
-3. Generate the puzzle
-4. Choose a sorting algorithm
-5. Watch the sorting animation
-6. Select a target word
-7. Observe the binary search process
-8. Play the word search puzzle
-9. Find all hidden words
-
----
-
-## System Requirements
-
-### Supported Browsers
-
-* Google Chrome
-* Mozilla Firefox
-* Microsoft Edge
-
-### Technologies Used
-
-* HTML5
-* CSS3
-* JavaScript (ES6)
-
-No frameworks or external dependencies required.
-
----
-
-## Puzzle Constraints
-
-| Setting            | Value           |
-| ------------------ | --------------- |
-| Minimum Grid Size  | 8 × 8           |
-| Maximum Grid Size  | 25 × 25         |
-| Word Length        | 4+ characters   |
-| Allowed Characters | Alphabetic only |
-| Backend Required   | No              |
-| Internet Required  | No              |
-
----
-
-## User Interface Components
-
-### Input Section
-
-* Word/Text Input Area
-* Grid Size Selector
-* Generate Puzzle Button
-
-### Sorting Section
-
-* Algorithm Selector
-* Animation Controls
-* Visualization Canvas
-
-### Binary Search Section
-
-* Target Word Selector
-* Pointer Display
-* Search Progress Panel
-
-### Game Section
-
-* Word Search Grid
-* Word List
-* Found Words Display
-* Status Messages
-
----
-
-## Functional Requirements
-
-### Puzzle Generation
-
-* Extract valid words from user input
-* Place words without conflicts
-* Support multiple directions
-* Fill empty cells automatically
-
-### Sorting Module
-
-* Allow algorithm selection
-* Display sorting progress visually
-* Produce a sorted word list
-
-### Binary Search Module
-
-* Operate only on sorted data
-* Show each search step
-* Highlight search boundaries
-
-### Gameplay Module
-
-* Detect valid word selections
-* Track found words
-* Update progress in real time
-
----
-
-## Non-Functional Requirements
-
-### Performance
-
-* Fast puzzle generation
-* Smooth animations
-* Minimal memory usage
-
-### Usability
-
-* Beginner-friendly interface
-* Clear visual feedback
-* Easy navigation
-
-### Compatibility
-
-* Cross-browser support
-* Responsive layout
-
-### Reliability
-
-* Consistent puzzle generation
-* Accurate sorting demonstrations
-* Correct binary search behavior
-
----
-
-## Educational Objectives
-
-This project helps users understand:
-
-* Data organization
-* Sorting algorithms
-* Binary search mechanics
-* Algorithm efficiency
-* Problem-solving techniques
-
-Through visualization, users can see exactly how algorithms process data rather than simply viewing final results.
-
----
-
-## Future Enhancements
-
-Potential future additions include:
-
-* Difficulty levels
-* Timed challenges
-* Leaderboards
-* Additional sorting algorithms
-* Search statistics
-* Dark mode
-* Hint system
-* Puzzle export and printing
-* Score tracking
-* Multiplayer challenges
-
----
+# Hover Word Search Game
+
+A browser-based Word Search Puzzle Generator built using **HTML, CSS, and JavaScript**. The application allows users to generate word search puzzles from custom text, interactively find hidden words, and open a printable PDF version of the puzzle.
+
+## Features
+
+- **Custom Word Input:** Paste text to generate a puzzle using words extracted from the text.
+- **Adjustable Grid Size:** Choose a grid size between 8×8 and 25×25.
+- **Automatic Puzzle Generation:** Randomly places words horizontally, vertically, and diagonally, including backwards.
+- **Interactive Word Selection:** Click and drag across letters to find hidden words.
+- **Colour-Coded Word Detection:** Each word is assigned a colour when found.
+- **Numbered Word List:** Displays words in an organised, numbered list.
+- **Automatic Word Tracking:** Found words are crossed out using their assigned colours.
+- **PDF Generation:** Generates a neatly structured PDF containing the puzzle grid and numbered word list.
+- **Browser PDF Viewer:** Opens the generated PDF in a new browser tab, allowing users to view, print, zoom, or download it.
+
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| HTML5 | Application structure |
+| CSS3 | Styling and responsive layout |
+| JavaScript | Puzzle generation and game functionality |
+| jsPDF | PDF document generation |
+
+## Getting Started
+
+### Requirements
+- A modern web browser.
+- Internet connection to load the external Google Fonts and jsPDF library.
+
+### Installation
+
+1. Download or clone the project.
+2. Open the project folder.
+3. Locate `index.html`.
+4. Open `index.html` in your web browser.
+
+No server or database is required.
+
+## How to Use
+
+1. Paste text into the input area.
+2. Select your preferred grid size.
+3. Click **Generate** to create the puzzle.
+4. Find words by clicking and dragging across the letters.
+5. Successfully identified words are highlighted in different colours.
+6. The corresponding words in the word list are crossed out.
+7. Click **Open PDF** to generate and view the printable puzzle.
+8. Use the browser's PDF controls to print or download the document.
 
 ## Project Structure
 
 ```text
-word-search-game/
+Hover-Word-Search/
 │
-├── index.html
-├── style.css
-├── script.js
-├── README.md
-│
-└── assets/
+└── index.html
 ```
 
----
+The application is contained in a single HTML file, including its CSS styling and JavaScript functionality.
 
-## License
+## PDF Output
 
-This project is intended for educational and learning purposes. Feel free to modify, improve, and extend the application for personal, academic, or instructional use.
+The generated PDF includes:
+- A centred puzzle title.
+- A neatly arranged letter grid.
+- A numbered word list.
+- Structured spacing and page layout.
+- Additional pages when the word list requires them.
 
-**Version:** 1.0
-**Project Type:** Educational Web Application
-**Architecture:** Client-Side Only
-**Language:** HTML, CSS, JavaScript
+The PDF opens directly in the browser rather than automatically downloading.
+
+## Limitations
+
+- Words must contain at least four letters.
+- Words longer than the selected grid size are excluded.
+- Some words may fail to fit if the grid is too crowded.
+- The colour palette contains ten colours that repeat when more than ten words are used.
+- Internet access is required to load the external jsPDF library.
+
+## Future Improvements
+
+- Add difficulty levels.
+- Add a timer and scoring system.
+- Include a solution or answer-key PDF.
+- Allow users to customise puzzle colours.
+- Add automatic puzzle validation.
+- Support saving and loading generated puzzles.
+
+## Author
+
+Developed as a beginner-friendly web development project demonstrating HTML, CSS, JavaScript, interactive DOM manipulation, randomised puzzle generation, and PDF creation.
