@@ -170,7 +170,6 @@ button {
 .hint-btn {
   background: #eab308;
   color: #111827;
-  font-size: 19px;
 }
 
 #hintStatus {
@@ -190,10 +189,6 @@ button {
   color: #fecaca;
   max-width: 650px;
   line-height: 1.6;
-}
-
-#wordList {
-  margin-top: 15px;
 }
 
 @media(max-width: 600px) {
@@ -243,21 +238,21 @@ placeholder="Enter your words here..."></textarea>
 
 </div>
 
-<!-- ERROR DETAILS ONLY APPEAR WHEN THE CROSS IS CLICKED -->
+<!-- ERROR EXPLANATION -->
 <div id="errorDetails"></div>
 
-<!-- GRID COMES IMMEDIATELY AFTER GENERATE AND ITS INDICATOR -->
+<!-- GRID -->
 <div id="grid"></div>
 
-<!-- PDF AND HINT BUTTONS BELOW THE GRID -->
-<div class="bottom-buttons">
+<!-- PDF AND ANSWERS: HIDDEN UNTIL SUCCESSFUL GENERATION -->
+<div class="bottom-buttons" id="bottomButtons" style="display:none;">
 
   <button class="pdf-btn" onclick="openPDF()">
     PDF
   </button>
 
-  <button class="hint-btn" onclick="toggleHint()" title="Show or hide all word locations">
-    💡
+  <button class="hint-btn" onclick="toggleHint()">
+    ANSWERS
   </button>
 
 </div>
@@ -311,10 +306,19 @@ function generate() {
 
   const statusIcon = document.getElementById("statusIcon");
   const errorBox = document.getElementById("errorDetails");
+  const bottomButtons = document.getElementById("bottomButtons");
 
+  // RESET STATUS AND HIDE BUTTONS
   statusIcon.innerHTML = "";
   errorBox.style.display = "none";
   errorBox.innerHTML = "";
+
+  bottomButtons.style.display = "none";
+
+  document.getElementById("hintStatus").textContent = "";
+
+  document.getElementById("grid").innerHTML = "";
+  document.getElementById("wordList").innerHTML = "";
 
   if (!Number.isInteger(size) || size < 8 || size > 25) {
 
@@ -358,7 +362,7 @@ function generate() {
     validationErrors = [
       "No words can fit this grid.",
       `Your selected grid size is ${size} × ${size}.`,
-      `Words excluded because they are too long: ${excludedWords.join(", ")}`
+      `Excluded words: ${excludedWords.join(", ")}`
     ];
 
     showErrorIcon();
@@ -374,14 +378,14 @@ function generate() {
   showAllAnswers = false;
 
   document.getElementById("hintStatus").textContent =
-    "Press the light bulb to reveal all word locations.";
+    "Press ANSWERS to reveal all word locations.";
 
   words.forEach((word, index) => {
     colorAssignments[word] =
       wordColors[index % wordColors.length];
   });
 
-  // TRY TO CREATE A DIFFERENT WORD PATTERN
+  // CREATE A DIFFERENT PATTERN
   let attempts = 0;
   let currentPattern = "";
 
@@ -407,7 +411,7 @@ function generate() {
 
   previousPattern = currentPattern;
 
-  // KEEP ONLY SUCCESSFULLY PLACED WORDS
+  // KEEP SUCCESSFULLY PLACED WORDS
   words = words.filter(
     word => Boolean(placedWordCells[word])
   );
@@ -416,7 +420,7 @@ function generate() {
   render();
   renderWords();
 
-  // VALIDATE RESULTS
+  // VALIDATION
   validationErrors = [];
 
   if (excludedWords.length > 0) {
@@ -440,6 +444,11 @@ function generate() {
     );
   }
 
+  // SHOW BUTTONS ONLY IF AT LEAST ONE WORD WAS PLACED
+  if (words.length > 0) {
+    bottomButtons.style.display = "flex";
+  }
+
   if (validationErrors.length > 0) {
     showErrorIcon();
   } else {
@@ -461,7 +470,7 @@ function showErrorIcon() {
     '<button class="error-icon" onclick="showErrorDetails()" title="Click to view error">✕</button>';
 }
 
-// DISPLAY ERROR EXPLANATION
+// ERROR EXPLANATION
 function showErrorDetails() {
 
   const box = document.getElementById("errorDetails");
@@ -484,7 +493,7 @@ function showErrorDetails() {
   box.style.display = "block";
 }
 
-// SAFE TEXT DISPLAY
+// ESCAPE TEXT
 function escapeHTML(value) {
 
   return value.replace(/[&<>"']/g, char => ({
@@ -496,7 +505,7 @@ function escapeHTML(value) {
   })[char]);
 }
 
-// BUILD EMPTY GRID
+// BUILD GRID
 function buildGrid() {
 
   grid = Array(size).fill(null)
@@ -544,7 +553,7 @@ function placeWords() {
   return unplaced;
 }
 
-// WORD COORDINATES
+// COORDINATES
 function getCoords(r, c, i, dir) {
 
   let rr = r;
@@ -576,7 +585,7 @@ function getCoords(r, c, i, dir) {
   return { rr, cc };
 }
 
-// CHECK IF WORD FITS
+// CHECK PLACEMENT
 function canPlace(word, r, c, dir) {
 
   for (let i = 0; i < word.length; i++) {
@@ -638,7 +647,7 @@ function fillEmpty() {
   }
 }
 
-// DRAW GRID
+// DISPLAY GRID
 function render() {
 
   const gridElement = document.getElementById("grid");
@@ -707,14 +716,10 @@ function render() {
   }
 }
 
-// SHOW OR HIDE ALL WORD LOCATIONS
+// ANSWERS BUTTON
 function toggleHint() {
 
-  if (words.length === 0) {
-    document.getElementById("hintStatus").textContent =
-      "Generate a puzzle first.";
-    return;
-  }
+  if (words.length === 0) return;
 
   showAllAnswers = !showAllAnswers;
 
@@ -726,7 +731,7 @@ function toggleHint() {
   render();
 }
 
-// SELECT A CELL
+// SELECT CELL
 function selectCell(cell, r, c) {
 
   cell.classList.add("hovered");
@@ -826,7 +831,7 @@ function clearHovers() {
   });
 }
 
-// CHECK SELECTED WORD
+// CHECK WORD
 function checkWord() {
 
   const selectedText = selectedCells
@@ -875,7 +880,7 @@ function checkWord() {
   renderWords();
 }
 
-// DISPLAY WORD BANK
+// WORD BANK
 function renderWords() {
 
   const box = document.getElementById("wordList");
@@ -912,7 +917,7 @@ document.addEventListener("mouseup", () => {
   }
 });
 
-// TOUCH SUPPORT
+// TOUCH RELEASE
 document.addEventListener("touchend", () => {
 
   if (isDragging) {
@@ -922,7 +927,7 @@ document.addEventListener("touchend", () => {
   }
 });
 
-// OPEN PDF
+// PDF
 function openPDF() {
 
   if (words.length === 0) {
@@ -1008,7 +1013,11 @@ function openPDF() {
       y = 25;
     }
 
-    doc.text(`${index + 1}. ${word}`, x, currentY > 280 ? 25 : currentY);
+    doc.text(
+      `${index + 1}. ${word}`,
+      x,
+      currentY > 280 ? 25 : currentY
+    );
   });
 
   const pdfUrl = URL.createObjectURL(
